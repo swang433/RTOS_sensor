@@ -6,6 +6,7 @@
 /* Register definitions for STM32C071 (RM0490). ADC and I2C are not defined here. */
 
 #define REG32(addr)     (*(volatile uint32_t *)(addr))
+typedef uint8_t BYTE;
 
 /* ------------------------------------------------------------------ */
 /* RCC                                                                 */
@@ -152,9 +153,9 @@
 #define USART2_BRR_115200   104U
 
 /* UART functions */
-void uart_init();
-char uart_read(void); 
-void uart_write(char c); 
+void uart_init(void);
+uint8_t uart_read(void); 
+void uart_write(uint8_t write_byte); 
 void uart_write_chunk(const char* st); 
 
 /* ------------------------------------------------------------------ */
