@@ -7,6 +7,8 @@
 
 #define REG32(addr)     (*(volatile uint32_t *)(addr))
 typedef uint8_t BYTE;
+#define _FALSE          0
+#define _TRUE           1
 
 /* ------------------------------------------------------------------ */
 /* RCC                                                                 */
@@ -107,6 +109,7 @@ typedef uint8_t BYTE;
 /* ------------------------------------------------------------------ */
 /* USART2                                                              */
 /* ------------------------------------------------------------------ */
+#define RING_ISR_MODE   _FALSE
 #define USART2_BASE     0x40004400U
 #define USART2_CR1      REG32(USART2_BASE + 0x00)
 #define USART2_CR2      REG32(USART2_BASE + 0x04)

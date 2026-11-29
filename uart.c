@@ -35,8 +35,10 @@ void uart_init(void){
     USART2_CR1 |= USART_CR1_UE;
 
     //TODO: remove these NVIC lines while polling; re-add with the ring buffer + IRQ handler
+#if(RING_ISR_MODE)
     nvic_set_priority(USART2_IRQn, 3);
     NVIC_ISER = 1U << USART2_IRQn;
+#endif
 }
 
 // naive polling functions 
