@@ -8,6 +8,13 @@
 #define UART_MODE       ((1U << 4) | (1U << 6))
 #define UART_AF_MASK    ((1U << 8) | (1U << 12))
 
+#if (RING_ISR_MODE)
+static volatile uint8_t RX_BUF[256];
+static volatile uint8_t TX_BUF[256];
+static volatile uint8_t rx_head, rx_tail;
+static volatile uint8_t tx_head, tx_tail;
+#endif
+
 void nvic_set_priority(uint32_t irqn, uint32_t priority){
     uint32_t reg_num = irqn >> 2; 
     uint32_t byte_pos = irqn & (3U); 
@@ -27,15 +34,10 @@ void uart_init(void){
     GPIOA_MODER |=  (0xAU << 4);                 // 10 10 = AF
     GPIOA_AFRL  &= ~(0xFFU << 8);
     GPIOA_AFRL  |=  (0x11U << 8);                // AF1, AF1
-
-    //TODO: understand control reg bitwise operations
     USART2_BRR = USART2_BRR_115200;
-    //TODO: remove RXNEIE while using polling - no USART2_IRQHandler exists (link error; an empty handler would fire nonstop)
+#if(RING_ISR_MODE)
     USART2_CR1 = USART_CR1_TE | USART_CR1_RE | USART_CR1_RXNEIE;
     USART2_CR1 |= USART_CR1_UE;
-
-    //TODO: remove these NVIC lines while polling; re-add with the ring buffer + IRQ handler
-#if(RING_ISR_MODE)
     nvic_set_priority(USART2_IRQn, 3);
     NVIC_ISER = 1U << USART2_IRQn;
 #endif
@@ -43,22 +45,39 @@ void uart_init(void){
 
 // naive polling functions 
 BYTE uart_read(void){
+#if(!RING_ISR_MODE)
     while(!(USART2_ISR & USART_ISR_RXNE)){}
     return (BYTE)(USART2_RDR & 0xFF); 
+#else
+    //TODO: interrupt-driven read
+#endif
 }
 
 void uart_write(BYTE write_byte){
+#if(!RING_ISR_MODE)
     while(!(USART2_ISR & USART_ISR_TXE)){}
     USART2_TDR = (BYTE)write_byte;
+#else
+    //TODO: interrupt-driven write
+#endif
 }
 
 void uart_write_chunk(const char* s){
-    const BYTE *bytes = (BYTE *)s; 
-    //TODO: drop strlen - won't link without libc (-nostdlib); loop until *s == '\0' instead
+#if(!RING_ISR_MODE)
+    const BYTE *bytes = (BYTE *)s;
     size_t len = strlen(s);
     for(size_t i = 0; i < len; i++){
-        uart_write(bytes[i]); 
+        uart_write(bytes[i]);
     }
+#else
+    //TODO: interrupt-driven chunk write
+#endif
 }
-
-//TODO: implement interrupt based ring buffer rwx functions
+#if(RING_ISR_MODE)
+char pop(char arr[], size_t sz){
+    if (!sz){
+        return -1;  
+    }
+    return arr[sz--]; 
+}
+#endif

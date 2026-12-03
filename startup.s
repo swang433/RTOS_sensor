@@ -71,7 +71,7 @@ Zero_bss:
     movs r2, #0
 
 Clear_bss: 
-    bhs r0, r1
+    cmp r0, r1
     bge Start_main
     str r2, [r0]
     adds r0, r0, #4
@@ -84,3 +84,11 @@ Start_main:
 .thumb_func
 Fault_Handler: 
     b .
+
+/* optional handlers: fall back to Fault_Handler unless defined elsewhere */
+.weak EXTI0_1_IRQHandler
+.thumb_set EXTI0_1_IRQHandler, Fault_Handler
+.weak EXTI2_3_IRQHandler
+.thumb_set EXTI2_3_IRQHandler, Fault_Handler
+.weak EXTI4_15_IRQHandler
+.thumb_set EXTI4_15_IRQHandler, Fault_Handler

@@ -160,6 +160,7 @@ void uart_init(void);
 uint8_t uart_read(void); 
 void uart_write(uint8_t write_byte); 
 void uart_write_chunk(const char* st); 
+char pop(char arr, size_t sz); 
 
 /* ------------------------------------------------------------------ */
 /* EXTI (buttons). On the C0 the port select lives in EXTI, not SYSCFG */
