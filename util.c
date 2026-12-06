@@ -12,3 +12,9 @@ void *memset(void *dest, int val, size_t sz){
     while(sz--) *d++ = (unsigned char)val; 
     return dest; 
 }
+
+size_t strlen(const char* s){
+    const char* p = s; 
+    while(*p)p++; 
+    return (size_t)(p - s);
+}

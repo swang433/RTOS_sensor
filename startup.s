@@ -45,7 +45,7 @@
 .word   0           /* SPI1 */
 .word   0           /* SPI2 */
 .word   0           /* USART1 */
-.word   USART2_IRQHandler       /* UART2 handler via ST-Link*/
+.word   UART_IRQ       /* UART2 handler via ST-Link*/
 
 .section .text
 .global Reset_Handler
@@ -92,3 +92,5 @@ Fault_Handler:
 .thumb_set EXTI2_3_IRQHandler, Fault_Handler
 .weak EXTI4_15_IRQHandler
 .thumb_set EXTI4_15_IRQHandler, Fault_Handler
+.weak      UART_IRQ
+.thumb_set UART_IRQ, Default_Handler

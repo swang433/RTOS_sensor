@@ -2,6 +2,7 @@
 #define STM32C071_H
 
 #include <stdint.h>
+#include <stdbool.h>
 
 /* Register definitions for STM32C071 (RM0490). ADC and I2C are not defined here. */
 
@@ -109,7 +110,7 @@ typedef uint8_t BYTE;
 /* ------------------------------------------------------------------ */
 /* USART2                                                              */
 /* ------------------------------------------------------------------ */
-#define RING_ISR_MODE   _FALSE
+#define RING_BUFFER_MODE   _FALSE
 #define USART2_BASE     0x40004400U
 #define USART2_CR1      REG32(USART2_BASE + 0x00)
 #define USART2_CR2      REG32(USART2_BASE + 0x04)
@@ -157,10 +158,24 @@ typedef uint8_t BYTE;
 
 /* UART functions */
 void uart_init(void);
-uint8_t uart_read(void); 
-void uart_write(uint8_t write_byte); 
-void uart_write_chunk(const char* st); 
-char pop(char arr, size_t sz); 
+uint8_t poll_read(void); 
+void poll_write(BYTE write_byte); 
+void poll_write_chunk(const char* st);
+void UART_IRQ(void);
+
+#if (RING_BUFFER_MODE)
+#define MAX_BUF_SIZE 256
+typedef struct {
+    volatile uint8_t buf[MAX_BUF_SIZE];
+    volatile uint8_t head;   /* write index, only the producer touches it */
+    volatile uint8_t tail;   /* read index, only the consumer touches it */
+} ring_t;
+
+extern ring_t rx_ring, tx_ring;
+
+bool rb_put(ring_t *ring, uint8_t b);
+bool rb_get(ring_t *ring, uint8_t *b);
+#endif
 
 /* ------------------------------------------------------------------ */
 /* EXTI (buttons). On the C0 the port select lives in EXTI, not SYSCFG */
