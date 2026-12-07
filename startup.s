@@ -11,11 +11,11 @@
 .word   0           /* Reserved */
 .word   0           /* Reserved */
 .word   0, 0, 0, 0  /* Reserved */
-.word   vPortSVCHandler
+.word   SVC_Handler
 .word   0           /* Reserved */
 .word   0           /* Reserved */
-.word   xPortPendSVHandler
-.word   xPortSysTickHandler
+.word   PendSV_Handler
+.word   SysTick_Handler
 /* peripheral IRQs */
 .word   0           /* WWDG */
 .word   0           /* PVM_VDDIO2 */
@@ -93,4 +93,4 @@ Fault_Handler:
 .weak EXTI4_15_IRQHandler
 .thumb_set EXTI4_15_IRQHandler, Fault_Handler
 .weak      UART_IRQ
-.thumb_set UART_IRQ, Default_Handler
+.thumb_set UART_IRQ, Fault_Handler

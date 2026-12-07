@@ -1,5 +1,7 @@
 #include "stm32c071.h"
 
 int main(void){
-    return 0; 
+    uart_init(); 
+    poll_write_chunk("boot\r\n"); 
+    while(1)poll_write(poll_read());
 }
